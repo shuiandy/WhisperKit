@@ -13,6 +13,23 @@ enum SegmentMatchingMode {
     case intersection
 }
 
+// MARK: - PublicSpeakerEmbedding
+
+/// Exposed per-window speaker embedding for downstream matching.
+public struct PublicSpeakerEmbedding: Sendable {
+    public let embedding: [Float]
+    public let speakerIndex: Int
+    public let windowIndex: Int
+    public let nonOverlappedFrameRatio: Float
+
+    public init(embedding: [Float], speakerIndex: Int, windowIndex: Int, nonOverlappedFrameRatio: Float) {
+        self.embedding = embedding
+        self.speakerIndex = speakerIndex
+        self.windowIndex = windowIndex
+        self.nonOverlappedFrameRatio = nonOverlappedFrameRatio
+    }
+}
+
 // MARK: - DiarizationResult
 
 public struct DiarizationResult: Sendable {
@@ -22,6 +39,9 @@ public struct DiarizationResult: Sendable {
     public let frameRate: Float
     public private(set) var segments: [SpeakerSegment]
     public var timings: DiarizationTimings?
+    /// Per-window speaker embeddings from the embedding pipeline.
+    /// Only populated when using PyannoteDiarizer. nil for generic init.
+    public var windowEmbeddings: [PublicSpeakerEmbedding]?
 
     /// Pyannote init: builds segments from binary speaker activity matrix
     init(binaryMatrix: [[Int]], diarizationFrameRate: Float) {
@@ -31,6 +51,7 @@ public struct DiarizationResult: Sendable {
         self.totalFrames = speakerCount > 0 ? binaryMatrix[0].count : 0
         self.segments = []
         self.timings = nil
+        self.windowEmbeddings = nil
 
         self.updateSegments(minActiveOffset: 0.0)
     }
@@ -43,6 +64,7 @@ public struct DiarizationResult: Sendable {
         self.frameRate = frameRate
         self.segments = segments
         self.timings = timings
+        self.windowEmbeddings = nil
     }
 
     public mutating func updateSegments(minActiveOffset: Float) {

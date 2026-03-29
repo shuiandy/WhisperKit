@@ -225,6 +225,14 @@ actor PyannoteDiarizer: SpeakerKitDiarizer {
         }
 
         diarizationResult.timings = timings
+        diarizationResult.windowEmbeddings = clusteringResult.speakerEmbeddings.map { emb in
+            PublicSpeakerEmbedding(
+                embedding: emb.embedding,
+                speakerIndex: emb.clusterId,
+                windowIndex: emb.windowIndex,
+                nonOverlappedFrameRatio: emb.nonOverlappedFrameRatio
+            )
+        }
         progressObj.completedUnitCount = 100
         progressCallback?(progressObj)
         return diarizationResult
