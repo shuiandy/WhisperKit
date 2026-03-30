@@ -17,13 +17,17 @@ enum SegmentMatchingMode {
 
 /// Exposed per-window speaker embedding for downstream matching.
 public struct PublicSpeakerEmbedding: Sendable {
+    /// Raw speaker embedding from the embedder model.
     public let embedding: [Float]
+    /// PLDA-transformed embedding, more suitable for cross-recording comparison. Nil if PLDA model not loaded.
+    public let pldaEmbedding: [Float]?
     public let speakerIndex: Int
     public let windowIndex: Int
     public let nonOverlappedFrameRatio: Float
 
-    public init(embedding: [Float], speakerIndex: Int, windowIndex: Int, nonOverlappedFrameRatio: Float) {
+    public init(embedding: [Float], pldaEmbedding: [Float]? = nil, speakerIndex: Int, windowIndex: Int, nonOverlappedFrameRatio: Float) {
         self.embedding = embedding
+        self.pldaEmbedding = pldaEmbedding
         self.speakerIndex = speakerIndex
         self.windowIndex = windowIndex
         self.nonOverlappedFrameRatio = nonOverlappedFrameRatio

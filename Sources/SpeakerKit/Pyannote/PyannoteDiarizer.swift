@@ -228,6 +228,7 @@ actor PyannoteDiarizer: SpeakerKitDiarizer {
         diarizationResult.windowEmbeddings = clusteringResult.speakerEmbeddings.map { emb in
             PublicSpeakerEmbedding(
                 embedding: emb.embedding,
+                pldaEmbedding: emb.pldaEmbedding,
                 speakerIndex: emb.clusterId,
                 windowIndex: emb.windowIndex,
                 nonOverlappedFrameRatio: emb.nonOverlappedFrameRatio
